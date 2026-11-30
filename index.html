@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulado de Matemática – 4º ano</title>
+<style>
+:root{--bg:#f3f7fb;--card:#fff;--ink:#1d2a3a;--mut:#5b6b7e;--line:#d5e0ec;--blue:#2457c5;--ok:#1b7f4b;--okbg:#e3f5ea;--err:#b3261e;--errbg:#fdeaea}
+@media (prefers-color-scheme:dark){:root{--bg:#121923;--card:#1a2431;--ink:#e8eef6;--mut:#9fb0c4;--line:#2c3a4d;--blue:#7ba4ff;--ok:#6fd49b;--okbg:#17352a;--err:#ff9a92;--errbg:#3a1d1d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Trebuchet MS","Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.9rem;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 20px}
+h2{font-size:1.2rem;margin:32px 0 12px;color:var(--blue)}
+.q{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.q.ok{border-color:var(--ok);background:var(--okbg)}
+.q.err{border-color:var(--err);background:var(--errbg)}
+.q p{margin:0 0 10px}
+.q b{color:var(--blue)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:10px;cursor:pointer;background:var(--card)}
+.opt:has(input:checked){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--card))}
+.opt input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.opt.certa{border-color:var(--ok);background:var(--okbg)}
+.opt.errada{border-color:var(--err);background:var(--errbg)}
+@media (max-width:480px){.opts{grid-template-columns:1fr}}
+input{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0}
+input:focus,button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.fb{margin-top:8px;font-size:.95rem;font-weight:bold}
+.ok .fb{color:var(--ok)}.err .fb{color:var(--err)}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:12px 16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-weight:bold;padding:10px 20px;border-radius:10px;border:2px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--blue)}
+#res{text-align:center;font-size:1.3rem;font-weight:bold;margin:20px 0}
+@media print{.bar{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Simulado de Matemática</h1>
+<p class="sub">4º ano · 30 situações-problema · adição, subtração e multiplicação</p>
+<div id="lista"></div>
+<div id="res" aria-live="polite"></div>
+</main>
+<div class="bar"><button id="corrigir">Corrigir simulado</button><button id="refazer" class="sec">Refazer</button></div>
+<script>
+const partes=[
+["Adição",[
+["Ana tinha 245 figurinhas e ganhou 132 da prima. Com quantas figurinhas ela ficou?",377],
+["Em uma padaria foram vendidos 518 pães pela manhã e 276 à tarde. Quantos pães foram vendidos no dia?",794],
+["Uma loja vendeu 1.340 camisetas em outubro e 2.215 em novembro. Quantas camisetas vendeu nos dois meses?",3555],
+["Um museu recebeu 3.689 visitantes no sábado e 1.457 no domingo. Quantos visitantes recebeu no fim de semana?",5146],
+["Uma escola tem 4.205 livros na biblioteca e recebeu uma doação de 3.798 livros. Quantos livros ela tem agora?",8003],
+["Um ônibus percorreu 6.428 km em uma viagem e 2.571 km na viagem seguinte. Quantos quilômetros percorreu ao todo?",8999],
+["Uma cidade tem 12.350 moradores na zona urbana e 4.675 na zona rural. Quantos moradores a cidade tem?",17025],
+["Um estádio tem 25.408 lugares na arquibancada e 13.592 nas cadeiras. Quantos lugares tem o estádio?",39000]]],
+["Subtração",[
+["Pedro tinha 589 bolinhas de gude e deu 237 ao irmão. Com quantas ficou?",352],
+["Um álbum tem 706 espaços para figurinhas. Já foram coladas 348. Quantos espaços ainda estão vazios?",358],
+["Uma caixa-d'água comporta 1.000 litros e já tem 456 litros. Quantos litros faltam para encher?",544],
+["Uma fábrica produziu 5.432 peças e 2.118 foram vendidas. Quantas peças sobraram?",3314],
+["Um caminhão carregava 7.004 kg de arroz e entregou 3.589 kg. Quantos quilos ainda estão no caminhão?",3415],
+["Uma livraria tinha 9.150 livros e vendeu 4.875. Quantos livros restaram?",4275],
+["Um clube tem meta de arrecadar 20.000 reais e já arrecadou 8.765 reais. Quantos reais faltam para a meta?",11235],
+["Uma cidade tinha 48.326 habitantes e 25.409 se mudaram para outra região. Quantos habitantes ficaram?",22917]]],
+["Multiplicação",[
+["Em uma fila há 8 grupos de 7 crianças. Quantas crianças há na fila?",56],
+["Uma professora comprou 9 pacotes com 6 lápis cada. Quantos lápis comprou?",54],
+["Uma caixa tem 12 bombons. Quantos bombons há em 4 caixas?",48],
+["Cada aluno recebeu 15 adesivos. Se são 3 alunos, quantos adesivos foram entregues?",45],
+["Uma banca vende cada revista por 32 reais. Quanto se paga por 5 revistas?",160],
+["Um prédio tem 6 andares e cada andar tem 24 janelas. Quantas janelas tem o prédio?",144],
+["Uma semana tem 7 dias. Quantos dias há em 18 semanas?",126],
+["Cada caixa de lápis de cor custa 36 reais. Quanto custam 5 caixas?",180]]],
+["Problemas com mais de uma operação",[
+["Ana tinha 145 figurinhas, ganhou 78 da prima e depois deu 30 a uma amiga. Com quantas ficou?",193],
+["Uma escola tem 1.250 alunos de manhã e 980 à tarde. Se 230 alunos mudaram de escola, quantos alunos restaram?",2000],
+["Seu João tinha 500 reais e gastou 187 no mercado e 60 na farmácia. Quanto sobrou?",253],
+["Um livro tem 320 páginas. Pedro leu 145 e vai ler mais 50 hoje. Quantas páginas ainda faltarão depois de hoje?",125],
+["Uma caixa tem 12 ovos. Dona Rita comprou 6 caixas e quebrou 5 ovos. Quantos ovos ficaram inteiros?",67],
+["Mariana comprou 4 cadernos de 15 reais cada e pagou com uma nota de 100 reais. Quanto recebeu de troco?",40]]]
+];
+const lista=document.getElementById('lista'),res=document.getElementById('res');
+const fmt=x=>x.toLocaleString('pt-BR');
+function opcoes(r,k){
+  const o=r<100?[10,-10,1,-1,100]:r<1000?[100,-100,10,-10,1000]:[1000,-1000,100,-100,10];
+  const set=[r];
+  for(const d of o){const v=r+d;if(v>0&&!set.includes(v)&&set.length<4)set.push(v)}
+  const dist=set.slice(1),pos=(k*3+1)%4,out=[];
+  for(let p=0,di=0;p<4;p++)out.push(p===pos?r:dist[di++]);
+  return out;
+}
+const qs=[];let n=0;
+partes.forEach(([t,items])=>{
+  const h=document.createElement('h2');h.textContent=t;lista.appendChild(h);
+  items.forEach(([txt,r])=>{
+    n++;const d=document.createElement('div');d.className='q';
+    const ops=opcoes(r,n);
+    d.innerHTML=`<p><b>${n}.</b> ${txt}</p><div class="opts" role="radiogroup" aria-label="Alternativas da questão ${n}">`+
+      ops.map((v,k)=>`<label class="opt"><input type="radio" name="q${n}" value="${v}"><span>${'ABCD'[k]}) ${fmt(v)}</span></label>`).join('')+
+      `</div><div class="fb"></div>`;
+    lista.appendChild(d);qs.push({d,r,fb:d.querySelector('.fb')});
+  });
+});
+document.getElementById('corrigir').onclick=()=>{
+  let c=0,vazias=0;
+  qs.forEach((q,k)=>{
+    const sel=q.d.querySelector('input:checked');
+    q.d.querySelectorAll('.opt').forEach(o=>o.classList.remove('certa','errada'));
+    if(!sel){vazias++;q.d.className='q err';q.fb.textContent='Você não marcou nenhuma alternativa.';
+      q.d.querySelectorAll('.opt').forEach(o=>{if(+o.querySelector('input').value===q.r)o.classList.add('certa')});return}
+    const ok=+sel.value===q.r;if(ok)c++;
+    q.d.className='q '+(ok?'ok':'err');
+    q.fb.textContent=ok?'Correto!':'Resposta certa: '+fmt(q.r);
+    sel.closest('.opt').classList.add(ok?'certa':'errada');
+    if(!ok)q.d.querySelectorAll('.opt').forEach(o=>{if(+o.querySelector('input').value===q.r)o.classList.add('certa')});
+  });
+  res.textContent='Você acertou '+c+' de '+qs.length+' questões.'+(vazias?' ('+vazias+' sem resposta)':'');
+  res.scrollIntoView({behavior:'smooth',block:'center'});
+};
+document.getElementById('refazer').onclick=()=>{
+  qs.forEach(q=>{q.d.querySelectorAll('input').forEach(i=>i.checked=false);q.d.querySelectorAll('.opt').forEach(o=>o.classList.remove('certa','errada'));q.d.className='q';q.fb.textContent=''});
+  res.textContent='';window.scrollTo({top:0,behavior:'smooth'});
+};
+</script>
+</body>
+</html>
